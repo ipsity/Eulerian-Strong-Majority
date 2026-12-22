@@ -1,17 +1,37 @@
 # 欧拉图的强多数边染色
 
-[阅读三页中文证明](Eulerian-Strong-Majority.pdf) · [XeLaTeX 源码](Eulerian-Strong-Majority.tex) · [七种构型](patterns.tex) · [复核脚本](verify.py)
+**中文** · [English](README.en.md)　|　[中文论文](Eulerian-Strong-Majority.pdf) · [English PDF](Eulerian-Strong-Majority-en.pdf) · [Lean 证明](Majority.lean) · [命题与依赖复核](AUDIT.md)
 
-**Strong majority edge-colorings of Eulerian graphs.** This manuscript gives a constructive proof of the three-color bound in [Conjecture 5 of Antoniuk, Prorok and Salia](https://arxiv.org/abs/2607.00212). The proof is self-contained. The optional Python script independently checks the finite cases. This draft has not been peer-reviewed.
-
-对每个顶点度数均为偶数的有限简单图 $G$，可以用至多三种颜色染边，使每条边的邻边中任一颜色至多占一半。具体地，对任意边 $e=uv$ 和任意颜色 $\alpha$，染色 $\varphi$ 满足
+**定理**　设 $G$ 为每个顶点的度数均为偶数的有限简单图。则存在至多使用三种颜色的边染色 $\varphi$，使每条边 $e=uv$ 和每种颜色 $i$ 都满足
 
 $$
-\bigl|\{f\in N_G(e) \mid \varphi(f)=\alpha\}\bigr|
-\leq \frac{d_G(u)+d_G(v)-2}{2}.
+2\bigl|\{f\in E(G)\mid |\{u,v\}\cap f|=1,\ \varphi(f)=i\}\bigr|+2
+\le d_G(u)+d_G(v).
 $$
 
-这里 $N_G(e)$ 只包含与 $e$ 有公共端点的其他边。三角形的三条边必须异色，因此常数 $3$ 最优。
+也就是说，在与 $e$ 相邻的**其他边**中，每种颜色至多占一半。这个限制也适用于 $e$ 自己的颜色。三角形的三条边必须两两异色，故上界 $3$ 最优。
+
+这是 Antoniuk、Prorok 与 Salia 的[猜想 5](https://arxiv.org/pdf/2607.00212#page=3) 在有限简单图上的逐分量表述。仓库收录中英文手稿和通过 Lean 4 内核检查的证明。手稿尚未经过独立同行评审。
+
+## 如何复核
+
+安装 [elan](https://github.com/leanprover/elan) 和 Git 后，在仓库根目录执行。项目锁定 Lean 与 mathlib v4.24.0。第一条命令下载所需的 mathlib 缓存，可省略并从源代码编译。
+
+~~~bash
+lake exe cache get Mathlib.Combinatorics.SimpleGraph.Trails Mathlib.Tactic.FinCases Mathlib.Tactic.IntervalCases Mathlib.Data.Finset.Max Mathlib.Tactic.Ring
+lake build
+lake env lean Audit.lean
+~~~
+
+[Audit.lean](Audit.lean) 直接用 mathlib 的边集、端点交集和度数重述目标，并检查全偶度和闭欧拉迹两种入口。脚本会打印定理及其公理依赖，发现 `propext`、`Classical.choice` 和 `Quot.sound` 之外的公理就会报错。
+
+| 想核对的问题 | 从哪里看 |
+| --- | --- |
+| 染色的定义域是否恰为实际边集 | [`edge_colouring`](Majority.lean) |
+| 邻边计数是否与论文等价 | [`neighbourhood_size` 和 `strong_iff_weights`](Majority/Statement.lean)，[`paper_iff`](Majority.lean) |
+| 是否预先假定了染色或可用的切分 | [`tour_colouring`](Majority/Easy.lean)，[`seven_cuts`](Majority/Cuts.lean) |
+| 非连通图的递归为何终止 | [`even_edges`](Majority.lean) 只对边数严格更少的余图递归 |
+| 三色是否最优 | [`triangle_sharp`](Majority/Statement.lean) 排除了三角形的两色染色 |
 
 ## 证明思路
 
@@ -20,30 +40,20 @@ $$
 3. **选择切分。** 在环上取四个连续顶点，在另一条回路上各固定一次访问。通过模三分类和抽屉原理，证明至少有一种两点或三点切分落入七行表中。两点切分统一排序四段，故两条回路分别给出 **01 和 22** 或 **22 和 01** 时都使用第 3 行。
 4. **逐段染色并合并。** 在切分处保留四度接合点，其余访问暂作二度副本。逐段选取三色周期，并验证每条边的邻边计数。每个副本的关联边中每色也至多占一半，所以合并回原图后条件仍成立。
 
-## 独立复核
+手稿用抽屉原理和模三运算给出切分的完整论证。Lean 对其中一个有限的余数命题使用内核归约，对任意段长另作归纳证明。两种证明的极值对象和计数方式略有差别，见[复核说明](AUDIT.md)。
 
-在仓库根目录运行以下命令。脚本只依赖 Python 3 的标准库，论文和脚本共同读取 [patterns.tex](patterns.tex)。
+## 文稿与辅助检查
 
-~~~bash
-python3 verify.py
-~~~
+两份三页手稿共用 [patterns.tex](patterns.tex)。[verify.py](verify.py) 只需 Python 3 标准库，独立读取同一张表。运行 `python3 verify.py` 可以检查 972 种抽象切分状态、7 行共 34 段、672 个段长在 1 至 7 的拆分图，以及一个合并副本后的七顶点实例。Lean 证明不依赖脚本输出，也没有图规模或段长上限。
 
-| 检查内容 | 范围 |
-| --- | --- |
-| 切分存在性 | 972 种抽象状态，逐一尝试六对候选点和一个固定三点组 |
-| 染色表 | 7 行、34 段，核对每个接合点的颜色分布及首末颜色限制 |
-| 邻边直接计数 | 672 个拆分图，段长取 1 至 7，排除会产生平行边的组合 |
-| 合并实例 | 7 个顶点的四正则图，验证 22 与 01 顺序交换的情形 |
-
-固定 $x_0$ 后，另一条回路上三个指定位置有 $3!$ 种次序，四个间隔有 $3^4$ 种余数组合。对每种组合，环长模三有两种选择使总长不被三整除，故共有 $3!\cdot 3^4\cdot 2=972$ 种状态。这里枚举的是余数与次序。任意段长的延拓、结构引理和还原原图的论证见正文。
-
-## 编译文稿
-
-需要 XeLaTeX、TikZ、Noto Serif CJK SC 与 Noto Sans CJK SC。使用带有 Latin Modern 字体的 TeX Live，在仓库根目录编译两次以更新书签。
+[中文源码](Eulerian-Strong-Majority.tex) 与 [English source](Eulerian-Strong-Majority-en.tex) 使用 XeLaTeX、TikZ 和 Latin Modern。中文还需要 Noto Serif CJK SC 与 Noto Sans CJK SC。每份文稿编译两遍以更新书签。
 
 ~~~bash
-xelatex -halt-on-error Eulerian-Strong-Majority.tex
-xelatex -halt-on-error Eulerian-Strong-Majority.tex
+for file in Eulerian-Strong-Majority.tex Eulerian-Strong-Majority-en.tex
+do
+  xelatex -halt-on-error "$file"
+  xelatex -halt-on-error "$file"
+done
 ~~~
 
 ## 参考文献

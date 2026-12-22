@@ -1,0 +1,205 @@
+% !TeX program = xelatex
+\RequirePackage{fix-cm}
+\documentclass[a4paper,11pt]{article}
+\usepackage[top=24mm,bottom=22mm,left=21mm,right=21mm,
+  headheight=24pt,headsep=19pt,footskip=29pt]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor,fancyhdr}
+\usepackage{tikz}
+\usepackage[unicode,bookmarksopen]{hyperref}
+\setmonofont{lmmono10-regular.otf}[Scale=1.08]
+\newfontfamily\referencefont{lmroman10-regular.otf}
+\definecolor{ink}{HTML}{182C3B}
+\definecolor{accent}{HTML}{00665F}
+\definecolor{slate}{HTML}{526B78}
+\definecolor{rulecolor}{HTML}{AEC5C9}
+\hypersetup{pdftitle={Strong majority edge-colorings of Eulerian graphs},
+ pdfsubject={A constructive proof of the three-colour bound for finite simple Eulerian graphs},
+ colorlinks=true,linkcolor=accent,urlcolor=accent}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{slate}Graph theory\quad / \quad Edge coloring}
+\fancyhead[R]{\small\sffamily\color{slate}Manuscript\quad 22 December 2026}
+\fancyfoot[L]{\small\sffamily\color{slate}Strong majority edge-colorings of Eulerian graphs}
+\fancyfoot[R]{\small\sffamily\color{accent}\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulecolor}\leaders\hrule height .45pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{rulecolor}\leaders\hrule height .45pt\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\heading}[2]{\par\addvspace{10pt}\pdfbookmark[1]{#2}{sec#1}%
+  {\sffamily\bfseries\fontsize{14}{18}\selectfont\color{ink}%
+   \textcolor{accent}{#1}\quad #2\par}\nobreak\vspace{1pt}}
+\newcommand{\lead}[1]{{\sffamily\bfseries\color{accent}#1}\enspace}
+\newcommand{\done}{\unskip\nobreak\hfill\(\square\)}
+\newcommand{\maj}{\operatorname{Maj}'}
+\newcommand{\rowid}[1]{{\sffamily\bfseries\color{accent}#1}}
+\newcommand{\pat}[1]{\texttt{#1}}
+% Use primitive input inside the alignment so \bottomrule follows the last row directly.
+\makeatletter
+\newcommand{\inputpatterns}{\@@input patterns.tex }
+\makeatother
+\newcommand{\Pattern}[3]{\ifnum#1=5\midrule[.28pt]\fi\rowid{#1} &\pat{#2}&\pat{#3}\\}
+\newcommand{\source}[2]{\href{https://arxiv.org/abs/#1}{arXiv:#1}\quad #2}
+\begin{document}
+\color{ink}
+\fontsize{10.55}{14.1}\selectfont
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\pdfbookmark[0]{Strong majority edge-colorings of Eulerian graphs}{title}
+{\sffamily\bfseries\fontsize{19.5}{24}\selectfont Strong majority edge-colorings of Eulerian graphs\par}
+\vspace{4pt}
+
+Let \(G\) be a finite simple graph. Write \(N_G(e)\) for the set of edges other than \(e\) that share an endpoint with \(e\). A \emph{strong majority edge-coloring} is an edge-coloring \(\varphi\) such that, for every edge \(e=uv\) and every color \(\alpha\),
+\[
+  \bigl|\{f\in N_G(e):\varphi(f)=\alpha\}\bigr|
+  \le \frac{|N_G(e)|}{2}=\frac{d_G(u)+d_G(v)-2}{2}.
+\]
+Denote the minimum number of colors by \(\maj(G)\).
+
+\lead{Theorem}If every vertex of \(G\) has even degree, then \(\maj(G)\le 3\). The bound is sharp.
+
+Kalinowski et al.\ [2, Proposition 21] proved a bound of four, and a bound of three for connected graphs whose edge count is divisible by three. We give a constructive proof of Conjecture 5 of Antoniuk, Prorok and Salia~[1].
+
+\heading{1}{Pairing edges along an Euler tour}
+Work separately in each component containing an edge, still denoted by \(G\). Put \(m=|E(G)|\) and \(r=m\bmod 3\). Suppose there is an independent set \(S_0\) of \(r\) vertices of degree two, possibly empty. Color the edges along an Euler tour in \(\mathbb Z_3\). At each visit to a vertex in \(S_0\), keep the current color. At every other visit, add one. Each vertex of \(S_0\) is visited once, so the \(m-r\) increments close up modulo three.
+
+For each edge \(e\), passing from its predecessor to its successor takes one or two increments, since at most one endpoint lies in \(S_0\). Thus these two neighbors have different colors. The other visits to the endpoints of \(e\) pair the remaining neighbors into incoming and outgoing edges of different colors. Simplicity makes all these pairs disjoint, giving the desired bound.
+
+Suppose the choice of \(S_0\) fails. Then \(r\ne0\). If \(r=1\), the set \(S\) of degree-two vertices is empty. If \(r=2\), the vertices of \(S\) are pairwise adjacent. Three such vertices would form an entire component, forcing \(G\) to be a triangle and \(r=0\). Thus \(S\) is empty, a singleton, or a pair of adjacent vertices.
+
+\heading{2}{Removing a cycle while preserving connectivity}
+\lead{Lemma 1}There is a simple cycle \(Q\) of length at least four in \(G-S\) such that \(G-E(Q)\) is connected.
+
+\lead{Proof}The graph \(H=G-S\) is nonempty since \(|V(G)|\ge3>|S|\). Its vertices have degree at least four in \(G\), and at most two edges join \(S\) to \(H\). Hence \(\delta(H)\ge2\) and at most one vertex has degree two in \(H\). Some endpoint of a longest path in \(H\) has at least three neighbors, all on the path. A neighbor at distance at least three along the path gives a cycle of length at least four.
+
+Fix a root, in \(S\) if possible. Choose such a cycle \(Q\) in \(H\) maximizing the number of vertices in the root component \(K\) of \(G-E(Q)\). Suppose another component \(D\) exists. Since \(G\) is connected, some edge \(f\) of \(Q\) has just one endpoint in \(K\). All of \(S\) lies in \(K\), so each vertex of \(D\) had degree at least four in \(G\) and still has degree at least two in \(D\).
+
+If \(D\) contains a cycle of length at least four, call it \(Q'\). Otherwise, take a longest path \(x,y,z,\ldots\) in \(D\). All neighbors of \(x\) lie on the path, and any neighbor beyond \(z\) would give a cycle of length at least four. Thus \(N_D(x)=\{y,z\}\). The path \(y,x,z,\ldots\) is also longest, giving \(N_D(y)=\{x,z\}\). Both \(x\) and \(y\) lost degree, so both lie on \(Q\).
+
+In this latter case, \(xy\in E(D)\) implies that both \(x,y\)-arcs of \(Q\) have length at least two. Choose the arc \(P\) avoiding \(f\). If \(P\) has length at least three, close it with \(xy\). If it has length two, close it with \(xzy\). Since \(xz\notin E(Q)\), \(z\) cannot be the internal vertex of \(P\). This gives a simple cycle \(Q'\) in \(H\) of length at least four.
+
+In either case \(Q'\) avoids \(E(K)\cup\{f\}\). The root component of \(G-E(Q')\) contains all of \(K\) and the outside endpoint of \(f\), contradicting maximality.\done
+
+\newpage
+\begingroup
+\fontsize{10.35}{13.25}\selectfont
+\setlength{\parskip}{4pt}
+\heading{3}{Cutting the two circuits}
+By Lemma 1, the remaining graph is connected with positive even degrees. Its Euler tour \(W\) visits every vertex of \(Q\). Write
+\[
+ E(G)=E(Q)\mathbin{\dot\cup} E(W),\qquad
+ p=|E(Q)|\bmod 3,\qquad q=|E(W)|\bmod 3.
+\]
+Since \(r\ne0\), we have \(p+q\not\equiv0\pmod3\). Choose four consecutive vertices \(x_0,x_1,x_2,x_3\) on \(Q\) and fix one visit to each of them on \(W\). Cut only at the chosen visits. Measure lengths in edges.
+
+\lead{Two cuts per circuit}Choose any two candidates \(A,B\). Cut each circuit into two segments. Read all four from \(A\) to \(B\), reversing individual segments as needed. Sort all four together by their length residues modulo three, breaking ties arbitrarily.
+
+\lead{Three cuts per circuit}Take \((A,B,C)=(x_0,x_1,x_3)\). Since three positions have only two cyclic orders, we may reverse \(W\) to make both circuits follow the order \(A,B,C\). Record the segments \(AB,BC,CA\) in this order, first for \(Q\) and then for \(W\), separated by a vertical bar.
+
+\begingroup\centering
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\small}]
+  \foreach \y/\tag in {0/Q,-.86/W}{
+    \node[left,text=slate] at (-.33,\y) {\(\tag\)};
+    \draw[accent,line width=.95pt] (0,\y)--(12.3,\y);
+    \foreach \x/\tag in {0/A,3.4/B,7.8/C,12.3/A}{
+      \fill[accent] (\x,\y) circle (1.85pt);
+      \node[below=2pt] at (\x,\y) {\(\tag\)};
+    }
+  }
+  \fill[white,draw=accent,line width=.8pt] (5.6,0) circle (1.7pt);
+  \node[below=1.5pt,text=slate] at (5.6,0) {\(x_2\)};
+  \foreach \x/\tag in {1.7/1,5.6/2,10.05/{|E(Q)|-3}}{
+    \node[above=1pt] at (\x,0) {\(\tag\)};
+  }
+  \foreach \x/\tag in {1.7/u,5.6/v,10.05/w}{
+    \node[fill=white,inner sep=2.4pt] at (\x,-.86) {\(\tag\)};
+  }
+\end{tikzpicture}\par
+{\small\color{slate}Both circuits start at \(A\). The top labels give lengths and the bottom labels give residues modulo three.}\par
+\endgroup
+
+\heading{4}{Why seven rows suffice}
+\lead{Lemma 2}At least one choice of cuts gives a row of the following table. The final column prescribes the first and last colors of each segment, so \pat{ab} means that the segment starts with \(a\) and ends with \(b\).
+
+\begingroup
+\centering
+\setlength{\tabcolsep}{12pt}
+\renewcommand{\arraystretch}{1.01}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}c@{\quad}cc@{\hspace{12mm}}}
+\toprule
+\rowid{Row}&\rowid{Length residues}&\rowid{First and last colors}\\
+\midrule
+\inputpatterns
+\bottomrule
+\end{tabular*}\par\vspace{3pt}
+
+\endgroup
+
+\lead{Proof}Two segments of a circuit have lengths summing to its size. The possible unordered residue pairs for each total residue are
+\[
+  0\ \longmapsto\ \mathtt{00},\mathtt{12}
+  \qquad 1\ \longmapsto\ \mathtt{01},\mathtt{22}
+  \qquad 2\ \longmapsto\ \mathtt{02},\mathtt{11}.
+\]
+
+\lead{One total is zero modulo three}Number the four selected positions on this circuit by the number of edges traversed. If the other total is \(1\) modulo three, two positions are congruent by the pigeonhole principle. Their cut yields \pat{00} together with \pat{01} or \pat{22}, giving row 1 or 2.
+
+If the other total is \(2\) modulo three, choose two incongruent positions whenever possible. Their cut yields \pat{12} with \pat{02} or \pat{11}, giving row 3 or 4. If all four positions are congruent, the circuit of residue zero must be \(W\) since the four vertices are consecutive on \(Q\). The three-point cut then yields \pat{122|000}, row 6.
+
+\lead{Both totals are one modulo three}If the unordered pairs differ on the two circuits for some choice of two vertices, they are \pat{01} and \pat{22} in either order, yielding row 3. Otherwise all corresponding pairs agree. The three-point cut on \(Q\) gives \pat{121}. The pair \(BC\) gives \pat{22}, while \(AB\) and \(CA\) each give \pat{01}. Hence \(v=2\) and \(u,w\in\{0,1\}\). As \(u+v+w\equiv1\pmod3\), we have \(u+w\equiv2\pmod3\), forcing \(u=w=1\). This gives row 5.
+
+\lead{Both totals are two modulo three}If some pair gives \pat{02} on both circuits, we have row 2. Otherwise the three-point cut on \(Q\) gives \pat{122}, so \(BC\) and \(CA\) both give \pat{02} on \(Q\) and must give \pat{11} on \(W\). Thus \(v=w=1\). Since \(u+v+w\equiv2\pmod3\), we get \(u=0\), giving row 7.\done
+\endgroup
+
+\newpage
+\heading{5}{Extending the prescribed colors along a segment}
+Split each visit to a vertex on \(Q\) or \(W\) into a separate degree-two copy. At each selected vertex, merge just the two selected visits, one from each circuit, into a degree-four vertex called a \emph{junction}. Call the resulting graph \(F\). Its edges correspond bijectively to those of \(G\). Any further visits of \(W\) to that same vertex remain separate degree-two copies.
+
+Assign \(A,B,C\) the distinguished colors \(a,b,c\), respectively, using only \(A,B\) for two-point cuts. In each row, the four edges incident with a junction use its distinguished color twice and each other color once. For example, reading the endpoints in row 7 gives
+\[
+ A:\ (c,b,a,a),\qquad B:\ (c,a,b,b),\qquad C:\ (c,c,b,a).
+\]
+
+Write the edges of an oriented segment as \(e_1,\ldots,e_L\). Let \(s,t\) be the distinguished colors of its initial and terminal junctions, with \(s\ne t\). On each segment we repeat a permutation of the three colors, respecting the table and imposing the additional restrictions
+\[
+ L\ge2 \quad\Longrightarrow\quad
+ \varphi(e_2)\ne s,\qquad \varphi(e_{L-1})\ne t. \tag{1}
+\]
+In the following cases, \(x,y,z\) denote distinct colors.
+
+\lead{\(L\equiv0\pmod3\)}The first and last colors \(x,y\) in the table satisfy \(\{x,y\}=\{s,t\}\). Repeat \((x,z,y)\). The second and penultimate edges both have color \(z\). They coincide if \(L=3\).
+
+\lead{\(L\equiv1\pmod3\)}The prescribed colors coincide, say at \(x\). When \(L=1\), use \(x\) on the single edge. Otherwise repeat \((x,y,z)\). If \(x=s\), set \(y=t\). If \(x=t\), set \(z=s\). If \(x\notin\{s,t\}\), set \((y,z)=(t,s)\). In every case \(y\ne s\) and \(z\ne t\).
+
+\lead{\(L\equiv2\pmod3\)}The first and last colors \(x,y\) satisfy \(x\ne y\), \(y\ne s\) and \(x\ne t\). Repeat \((x,y,z)\). The second edge has color \(y\) and the penultimate edge has color \(x\), including when \(L=2\).
+
+\heading{6}{Counting neighboring edges and merging the copies}
+First check the condition in \(F\). For an edge with endpoint degrees \((2,2)\), its two neighbors are two positions apart in a three-color period and have different colors. For degrees \((4,2)\), only the distinguished color at the junction can occur twice there. The other edge at the degree-two end avoids that color by (1). Thus each color occurs at most twice among the four neighbors. For degrees \((4,4)\), the segment has length one. The distinguished colors at the two ends differ, so any color occurs at most \(2+1=3\) times among the six neighbors.
+
+\lead{Lemma 3 (merging)}Let \(F\) be obtained by splitting vertices of a simple graph \(G\). Suppose a strong majority edge-coloring of \(F\) also uses each color on at most half of the incident edges \(I_F(z)\) at each copy \(z\). Then the same edge-coloring is strong majority on \(G\).
+
+\lead{Proof}Fix \(e=uv\) with endpoints \(u',v'\) in \(F\). Let \(T_e\) consist of all other copies of \(u\) and \(v\). Identifying edges with their originals gives
+\[
+ N_G(e)=N_F(e)\ \cup\!
+             \bigcup_{z\in T_e} I_F(z).
+\]
+The sets on the right are pairwise disjoint. An overlap would give a loop or a second edge joining \(u\) and \(v\) in \(G\). Each set satisfies the half bound for every color, so adding the bounds proves the claim.\done
+
+In our construction, degree-two copies see two different colors and junctions have multiplicities \((2,1,1)\) in some order. Lemma 3 gives \(\maj(G)\le3\). In a triangle the two neighbors of each edge must differ in color, so all three edges have distinct colors. Thus \(\maj(C_3)=3\).\done
+
+\vfill
+{\color{rulecolor}\hrule height .55pt}
+\vspace{3pt}
+\begingroup
+\fontsize{9.2}{13.3}\selectfont
+\setlength{\parskip}{3pt}
+\lead{References}
+\par\referencefont\raggedright
+\hangindent=1.7em [1]\enspace S. Antoniuk, M. Prorok \& N. Salia. Strong Majority Edge-Coloring. \source{2607.00212}{(2026), Conjecture~5.}\par
+\hangindent=1.7em [2]\enspace R. Kalinowski, M. Kamyczura, M. Pilśniak \& M. Woźniak. Strong majority colorings of graphs. \source{2605.23828}{(2026), Proposition~21.}\par
+\endgroup
+\end{document}
