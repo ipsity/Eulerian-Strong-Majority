@@ -1,0 +1,208 @@
+% !TeX program = xelatex
+\RequirePackage{fix-cm}
+\documentclass[a4paper,11pt]{article}
+\usepackage[top=24mm,bottom=22mm,left=21mm,right=21mm,
+  headheight=24pt,headsep=19pt,footskip=29pt]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor,fancyhdr}
+\usepackage{tikz}
+\usepackage[unicode,bookmarksopen]{hyperref}
+\setmainfont{Noto Serif CJK SC}
+\setsansfont{Noto Sans CJK SC}
+\setmonofont{lmmono10-regular.otf}[Scale=1.08]
+\newfontfamily\referencefont{lmroman10-regular.otf}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 0.7pt
+\definecolor{ink}{HTML}{182C3B}
+\definecolor{accent}{HTML}{00665F}
+\definecolor{slate}{HTML}{526B78}
+\definecolor{rulecolor}{HTML}{AEC5C9}
+\hypersetup{pdftitle={欧拉图的强多数边染色},
+ pdfsubject={A constructive proof of the three-colour bound for finite simple Eulerian graphs},
+ colorlinks=true,linkcolor=accent,urlcolor=accent}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{slate}图论\quad / \quad 强多数边染色}
+\fancyhead[R]{\small\sffamily\color{slate}研究手稿\quad 2026 年 12 月 22 日}
+\fancyfoot[L]{\small\sffamily\color{slate}欧拉图的强多数边染色}
+\fancyfoot[R]{\small\sffamily\color{accent}\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulecolor}\leaders\hrule height .45pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{rulecolor}\leaders\hrule height .45pt\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.6pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\heading}[2]{\par\addvspace{10pt}\pdfbookmark[1]{#2}{sec#1}%
+  {\sffamily\bfseries\fontsize{14}{18}\selectfont\color{ink}%
+   \textcolor{accent}{#1}\quad #2\par}\nobreak\vspace{1pt}}
+\newcommand{\lead}[1]{{\sffamily\bfseries\color{accent}#1}\enspace}
+\newcommand{\done}{\unskip\nobreak\hfill\(\square\)}
+\newcommand{\maj}{\operatorname{Maj}'}
+\newcommand{\rowid}[1]{{\sffamily\bfseries\color{accent}#1}}
+\newcommand{\pat}[1]{\texttt{#1}}
+% Use primitive input inside the alignment so \bottomrule follows the last row directly.
+\makeatletter
+\newcommand{\inputpatterns}{\@@input patterns.tex }
+\makeatother
+\newcommand{\Pattern}[3]{\ifnum#1=5\midrule[.28pt]\fi\rowid{#1} &\pat{#2}&\pat{#3}\\}
+\newcommand{\source}[2]{\href{https://arxiv.org/abs/#1}{arXiv:#1}\quad #2}
+\begin{document}
+\color{ink}
+\fontsize{10.7}{17.1}\selectfont
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\pdfbookmark[0]{欧拉图的强多数边染色}{title}
+{\sffamily\bfseries\fontsize{22}{27}\selectfont 欧拉图的强多数边染色\par}
+{\color{slate}\fontsize{11.5}{14}\selectfont Strong majority edge-colorings of Eulerian graphs\par}
+\vspace{4pt}
+
+设 \(G\) 为有限简单图，\(N_G(e)\) 是与边 \(e\) 有公共端点的其他边的集合。若边染色 \(\varphi\) 对每条边 \(e=uv\) 和每种颜色 \(\alpha\) 都满足
+\[
+  \bigl|\{f\in N_G(e):\varphi(f)=\alpha\}\bigr|
+  \le \frac{|N_G(e)|}{2}=\frac{d_G(u)+d_G(v)-2}{2},
+\]
+则称其为强多数边染色，所需的最少颜色数记作 \(\maj(G)\)。
+
+\lead{定理}若 \(G\) 的每个顶点度数均为偶数，则 \(\maj(G)\le 3\)。常数 \(3\) 最优。
+
+Kalinowski 等人 [2，命题 21] 给出了四色上界，并证明连通且边数为 \(3\) 的倍数时三色足够。以下给出 Antoniuk、Prorok 与 Salia [1，猜想 5] 的一个构造性证明。
+
+\heading{1}{沿欧拉回路配对}
+对每个有边的连通分量分别证明，以下仍将该分量记为 \(G\)。令 \(m=|E(G)|\)，\(r=m\bmod 3\)。若能选出 \(r\) 个两两不相邻的二度点构成 \(S_0\)（允许为空），沿欧拉回路以 \(\mathbb Z_3\) 染边。每次经过 \(S_0\) 中的点时保持原色，经过其他点时将颜色加 \(1\)。二度点各访问一次，故共换色 \(m-r\) 次，首尾相容。
+
+对任意边 \(e\)，从它的前一条边到后一条边，恰经过 \(e\) 的两个端点。两端至多一个属于 \(S_0\)，故换色一次或两次，前后两边异色。其余邻边按回路对两端的其余访问分成进出边对，每对均异色。简单性保证这些对互不相交，故每种颜色至多占一半。
+
+以下设选点失败。于是 \(r\ne0\)。若 \(r=1\)，二度点集 \(S\) 为空。若 \(r=2\)，则 \(S\) 中任两点相邻。三个两两相邻的二度点会使连通图恰为三角形，与 \(r\ne0\) 矛盾。因此 \(S\) 为空集、单点或两个相邻点。
+
+\heading{2}{取出一个环并保持余图连通}
+\lead{引理 1}存在长度至少为 \(4\) 的简单环 \(Q\subseteq G-S\)，使 \(G-E(Q)\) 连通。
+
+\lead{证明}令 \(H=G-S\)。由 \(|V(G)|\ge3>|S|\) 知 \(H\) 非空。其顶点在 \(G\) 中度数至少为 \(4\)，且 \(S\) 与 \(H\) 之间至多有两条边。故 \(\delta(H)\ge2\)，且至多一个点度为 \(2\)。一条最长简单路至少有一端的度数不小于 \(3\)，其邻点全在路上。该端点与路上距离至少为 \(3\) 的邻点构成长度至少为 \(4\) 的环。
+
+固定根点，若 \(S\ne\varnothing\) 则在 \(S\) 中选根。在 \(H\) 中选长度至少为 \(4\) 的环 \(Q\)，使 \(G-E(Q)\) 中含根的分量 \(K\) 顶点最多。若另有分量 \(D\)，由 \(G\) 连通可取一条恰有一端在 \(K\) 中的边 \(f\in E(Q)\)。由于 \(S\) 为空或连通且避开 \(Q\)，有 \(S\subseteq V(K)\)。故 \(D\) 的顶点原来度数至少为 \(4\)，删环后仍至少为 \(2\)。
+
+若 \(D\) 有长度至少为 \(4\) 的环，取它为 \(Q'\)。否则取 \(D\) 的一条最长路 \(x,y,z,\ldots\)。端点 \(x\) 的邻点全在路上，故 \(N_D(x)=\{y,z\}\)，否则会出现长至少为 \(4\) 的环。交换前两点，所得 \(y,x,z,\ldots\) 仍是最长路，同理 \(N_D(y)=\{x,z\}\)。这两点在原图中度数至少为 \(4\)，在 \(D\) 中度数为 \(2\)，故都在 \(Q\) 上。
+
+在后一情形中，\(xy\in E(D)\)，故 \(Q\) 的两条 \(x,y\) 弧长度均至少为 \(2\)。取避开 \(f\) 的弧 \(P\)。若其长至少为 \(3\)，用 \(xy\) 闭合。若长为 \(2\)，用 \(xzy\) 闭合。因 \(xz\notin E(Q)\)，\(z\) 不会是 \(P\) 的中点。所得 \(Q'\) 是 \(H\) 中长度至少为 \(4\) 的简单环。
+
+两种情形都有 \(E(Q')\cap(E(K)\cup\{f\})=\varnothing\)。故 \(G-E(Q')\) 的含根分量保留了整个 \(K\) 和 \(f\) 的外端点，至少有 \(|V(K)|+1\) 个顶点，与极大性矛盾。\done
+
+\newpage
+\begingroup
+\fontsize{10.35}{16.15}\selectfont
+\setlength{\parskip}{4pt}
+\heading{3}{两条回路的切分}
+由引理 1，余图连通且各点度数仍为正偶数。取其欧拉回路 \(W\)，它经过 \(Q\) 的每个顶点。记
+\[
+ E(G)=E(Q)\mathbin{\dot\cup} E(W),\qquad
+ p=|E(Q)|\bmod 3,\qquad q=|E(W)|\bmod 3.
+\]
+因 \(r\ne0\)，有 \(p+q\not\equiv0\pmod3\)。在 \(Q\) 上依次取四个连续顶点 \(x_0,x_1,x_2,x_3\)，在 \(W\) 上为每个点固定一次访问。仅在指定位置切分，段长按边数计算。
+
+\lead{两点切分}任选两个候选点 \(A,B\)，将两条回路各切成两段。四段均从 \(A\) 向 \(B\) 读，必要时分别反向。将四段按长度模 \(3\) 的余数升序排列，余数相同的段任意排序。
+
+\lead{三点切分}固定 \((A,B,C)=(x_0,x_1,x_3)\)。三点只有两种循环次序。必要时反转 \(W\)，使指定的三个位置在两条回路上都按 \(A,B,C\) 的次序出现。按 \(AB,BC,CA\) 记录各段，先写 \(Q\) 再写 \(W\)，以竖线分隔。
+
+\begingroup\centering
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\small}]
+  \foreach \y/\tag in {0/Q,-.86/W}{
+    \node[left,text=slate] at (-.33,\y) {\(\tag\)};
+    \draw[accent,line width=.95pt] (0,\y)--(12.3,\y);
+    \foreach \x/\tag in {0/A,3.4/B,7.8/C,12.3/A}{
+      \fill[accent] (\x,\y) circle (1.85pt);
+      \node[below=2pt] at (\x,\y) {\(\tag\)};
+    }
+  }
+  \fill[white,draw=accent,line width=.8pt] (5.6,0) circle (1.7pt);
+  \node[below=1.5pt,text=slate] at (5.6,0) {\(x_2\)};
+  \foreach \x/\tag in {1.7/1,5.6/2,10.05/{|E(Q)|-3}}{
+    \node[above=1pt] at (\x,0) {\(\tag\)};
+  }
+  \foreach \x/\tag in {1.7/u,5.6/v,10.05/w}{
+    \node[fill=white,inner sep=2.4pt] at (\x,-.86) {\(\tag\)};
+  }
+\end{tikzpicture}\par
+{\small\color{slate}两条回路从 \(A\) 展开。上排标实际段长，下排 \(u,v,w\) 表示对应段长模 \(3\) 的余数。}\par
+\endgroup
+
+\heading{4}{七种构型覆盖所有情形}
+\lead{引理 2}总能选出符合下表某行的切分。右栏给出各段的首末颜色，\pat{ab} 表示首色为 \(a\)、末色为 \(b\)。
+
+\begingroup
+\centering
+\setlength{\tabcolsep}{12pt}
+\renewcommand{\arraystretch}{1.01}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}c@{\quad}cc@{\hspace{12mm}}}
+\toprule
+\rowid{行}&\rowid{段长余数}&\rowid{各段的首末颜色}\\
+\midrule
+\inputpatterns
+\bottomrule
+\end{tabular*}\par\vspace{3pt}
+
+\endgroup
+
+\lead{证明}两段长度之和是回路总长。按总长模 \(3\) 分类，可能的无序余数对恰为
+\[
+  0\ \longmapsto\ \mathtt{00},\mathtt{12}
+  \qquad 1\ \longmapsto\ \mathtt{01},\mathtt{22}
+  \qquad 2\ \longmapsto\ \mathtt{02},\mathtt{11}.
+\]
+
+\lead{一条回路总长余 0}在该回路上按经过的边数编号。若另一条余 \(1\)，由抽屉原理取两个同余位置，得 \pat{00} 配 \pat{01} 或 \pat{22}，即第 1、2 行。若另一条余 \(2\)，取两个不同余位置，得 \pat{12} 配 \pat{02} 或 \pat{11}，即第 3、4 行。若四个位置全同余，则余 \(0\) 的只能是 \(W\)，因为 \(Q\) 上四点连续。三点切分得 \pat{122|000}，即第 6 行。
+
+\lead{两条回路均余 1}若某对点在两回路上的无序余数对不同，必为 \pat{01} 和 \pat{22}，次序不限，即第 3 行。否则每对点的结果都相同。三点切分时 \(Q\) 给出 \pat{121}，其中 \(BC\) 对应 \pat{22}，\(AB,CA\) 均对应 \pat{01}。故 \(v=2\)，\(u,w\in\{0,1\}\)。由 \(u+v+w\equiv1\pmod3\) 知 \(u+w\equiv2\pmod3\)，得 \(u=w=1\)，即第 5 行。
+
+\lead{两条回路均余 2}若某对点在两条回路上都给出 \pat{02}，则得到第 2 行。否则，三点切分时 \(Q\) 给出 \pat{122}，\(BC,CA\) 在 \(Q\) 上均对应 \pat{02}，在 \(W\) 上就只能对应 \pat{11}。故 \(v=w=1\)，由 \(u+v+w\equiv2\pmod3\) 得 \(u=0\)，即第 7 行。\done
+\endgroup
+
+\newpage
+\heading{5}{从首末颜色延拓到整段}
+将 \(Q,W\) 对每个原顶点的每次访问拆成一个独立的二度副本。对每个切分点，只把两条回路上指定的那两个副本合成一个四度点，称为接合点。记所得图为 \(F\)。其边与 \(G\) 的边一一对应。即使 \(W\) 多次经过同一个切分点，未指定的访问也仍是二度副本。
+
+指定 \(A,B,C\) 的颜色分别为 \(a,b,c\)（两点切分时只用 \(A,B\)）。逐行读取上表中各段的首末颜色，接合点的四条关联边均为指定色两次、其余两色各一次。例如第 7 行给出
+\[
+ A:\ (c,b,a,a),\qquad B:\ (c,a,b,b),\qquad C:\ (c,c,b,a).
+\]
+
+设某段沿读向的边为 \(e_1,\ldots,e_L\)，起、终点指定色分别为 \(s,t\)，且 \(s\ne t\)。每段按三色的某个排列循环，除表中的首末颜色外，还要求
+\[
+ L\ge2 \quad\Longrightarrow\quad
+ \varphi(e_2)\ne s,\qquad \varphi(e_{L-1})\ne t. \tag{1}
+\]
+按 \(L\bmod3\) 分类。下文用 \(x,y,z\) 表示三种互异的颜色。
+
+\lead{余 0}表中首末色 \(x,y\) 满足 \(\{x,y\}=\{s,t\}\)。按 \((x,z,y)\) 循环，第二边和倒数第二边都是第三色 \(z\)，故满足式 (1)。
+
+\lead{余 1}表中首末色相同，记为 \(x\)。若 \(L=1\)，直接染 \(x\)。否则按 \((x,y,z)\) 循环。若 \(x=s\)，取 \(y=t\)。若 \(x=t\)，取 \(z=s\)。若 \(x\notin\{s,t\}\)，取 \((y,z)=(t,s)\)。每种选法都使 \(y\ne s\) 且 \(z\ne t\)。
+
+\lead{余 2}表中首末色 \(x,y\) 满足 \(x\ne y,\ y\ne s,\ x\ne t\)。按 \((x,y,z)\) 循环，则第二边为 \(y\)，倒数第二边为 \(x\)。这也包括 \(L=2\) 的情形。
+
+\heading{6}{验证邻边计数并还原原图}
+先在 \(F\) 上验证强多数条件。对端点度数为 \((2,2)\) 的边，两条邻边在同一段的三色周期中相隔两个位置，必然异色。对 \((4,2)\) 的边，四度端只有指定色可能出现两次，二度端的另一条边由式 (1) 避开该色，故每色至多占四条邻边中的两条。对 \((4,4)\) 的边，即单边段，两端指定色不同，任一色在两端合计至多出现 \(2+1=3\) 次，六条邻边中至多三条同色。
+
+\lead{引理 3（合并）}设 \(F\) 由简单图 \(G\) 拆点得到。若 \(F\) 的边染色满足强多数条件，且每个副本 \(z\) 的关联边集 \(I_F(z)\) 中每色至多占一半，则同一染色在 \(G\) 中也满足强多数条件。
+
+\lead{证明}固定 \(e=uv\)，设它在 \(F\) 中的端点为 \(u',v'\)。令 \(T_e\) 为 \(u,v\) 的所有副本中除 \(u',v'\) 外的点集。把两图的边按原边对应，则
+\[
+  N_G(e)=N_F(e)\ \cup\!
+             \bigcup_{z\in T_e} I_F(z).
+\]
+这些集合两两不交，否则原图会出现自环或另一条连接 \(u,v\) 的边。由两项假设，右侧每个集合中任一色至多占一半，相加即得结论。\done
+
+本构造中，二度副本的两边异色，四度副本的颜色计数为 \((2,1,1)\) 的一个排列。由引理 3，原图满足 \(\maj(G)\le3\)。在三角形中，每条边的两条邻边都必须异色，故 \(\maj(C_3)=3\)，上界最优。\done
+
+\vfill
+{\color{rulecolor}\hrule height .55pt}
+\vspace{3pt}
+\begingroup
+\fontsize{9.2}{13.3}\selectfont
+\setlength{\parskip}{3pt}
+\lead{参考文献}
+\par\referencefont\raggedright
+\hangindent=1.7em [1]\enspace S. Antoniuk, M. Prorok \& N. Salia. Strong Majority Edge-Coloring. \source{2607.00212}{(2026), Conjecture~5.}\par
+\hangindent=1.7em [2]\enspace R. Kalinowski, M. Kamyczura, M. Pilśniak \& M. Woźniak. Strong majority colorings of graphs. \source{2605.23828}{(2026), Proposition~21.}\par
+\endgroup
+\end{document}
