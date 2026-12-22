@@ -1,5 +1,8 @@
 # Strong majority edge-colorings of Eulerian graphs
 
+[![Code license](https://img.shields.io/badge/code-Apache--2.0-236a96)](LICENSE)
+[![Manuscript license](https://img.shields.io/badge/text-CC%20BY%204.0-00665f)](LICENSES/CC-BY-4.0.txt)
+
 [中文](README.md) · **English**　|　[English PDF](Eulerian-Strong-Majority-en.pdf) · [中文论文](Eulerian-Strong-Majority.pdf) · [Lean proof](Majority.lean) · [Statement and dependency audit](AUDIT.md#english)
 
 **Theorem.** Every finite simple graph $G$ in which all degrees are even admits an edge-coloring $\varphi$ with at most three colors such that for every edge $e=uv$ and every color $i$,
@@ -60,3 +63,18 @@ done
 
 1. Sylwia Antoniuk, Magdalena Prorok and Nika Salia. [Strong Majority Edge-Coloring](https://arxiv.org/abs/2607.00212), Conjecture 5 (2026).
 2. Rafał Kalinowski, Mateusz Kamyczura, Monika Pilśniak and Mariusz Woźniak. [Strong majority colorings of graphs](https://arxiv.org/abs/2605.23828), Proposition 21 (2026).
+
+## Licensing and attribution
+
+The license depends on the file type.
+
+| Material | License |
+| --- | --- |
+| Lean proofs and audit code, Python scripts, build configuration and CI | [Apache License 2.0](LICENSE) |
+| English and Chinese manuscripts in PDF and TeX, the [pattern table](patterns.tex), both READMEs and the [audit notes](AUDIT.md) | [CC BY 4.0 International](LICENSES/CC-BY-4.0.txt) |
+
+Suggested credit for the manuscripts and documentation follows. Please indicate any changes when adapting the material.
+
+> ipsity, *Strong majority edge-colorings of Eulerian graphs*, 2026. [Project and original manuscripts](https://github.com/ipsity/Eulerian-Strong-Majority) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+Third-party dependencies, fonts and cited works retain their respective terms.

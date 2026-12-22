@@ -1,5 +1,8 @@
 # 欧拉图的强多数边染色
 
+[![Code license](https://img.shields.io/badge/code-Apache--2.0-236a96)](LICENSE)
+[![Manuscript license](https://img.shields.io/badge/text-CC%20BY%204.0-00665f)](LICENSES/CC-BY-4.0.txt)
+
 **中文** · [English](README.en.md)　|　[中文论文](Eulerian-Strong-Majority.pdf) · [English PDF](Eulerian-Strong-Majority-en.pdf) · [Lean 证明](Majority.lean) · [命题与依赖复核](AUDIT.md)
 
 **定理**　设 $G$ 为每个顶点的度数均为偶数的有限简单图。则存在至多使用三种颜色的边染色 $\varphi$，使每条边 $e=uv$ 和每种颜色 $i$ 都满足
@@ -60,3 +63,18 @@ done
 
 1. Sylwia Antoniuk, Magdalena Prorok and Nika Salia. [Strong Majority Edge-Coloring](https://arxiv.org/abs/2607.00212), Conjecture 5 (2026).
 2. Rafał Kalinowski, Mateusz Kamyczura, Monika Pilśniak and Mariusz Woźniak. [Strong majority colorings of graphs](https://arxiv.org/abs/2605.23828), Proposition 21 (2026).
+
+## 授权与署名
+
+本仓库按文件类型分别授权。
+
+| 内容 | 许可证 |
+| --- | --- |
+| Lean 证明与审计代码、Python 脚本、构建配置和 CI | [Apache License 2.0](LICENSE) |
+| 中英文论文的 PDF 和 TeX 源码、[构型表](patterns.tex)、两份 README 与[复核说明](AUDIT.md) | [CC BY 4.0 国际](LICENSES/CC-BY-4.0.txt) |
+
+引用或改编文稿时，可使用以下署名，并注明所作修改。
+
+> ipsity，《欧拉图的强多数边染色》，2026。[项目与原文](https://github.com/ipsity/Eulerian-Strong-Majority) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+第三方依赖、字体和引用文献各自保留原有的授权条款。
