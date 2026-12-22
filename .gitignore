@@ -1,0 +1,8 @@
+# Local LaTeX and Python build files
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+__pycache__/
