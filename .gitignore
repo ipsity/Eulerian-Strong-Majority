@@ -12,3 +12,6 @@ __pycache__/
 *.olean
 *.olean.*
 *.ilean
+
+# Local manuscript builds
+/build/

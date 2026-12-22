@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proof:
+    name: Lean proof and axiom audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the toolchain from lean-toolchain
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          auto-config: "false"
+          use-github-cache: "false"
+          use-mathlib-cache: "false"
+      - name: Fetch only the imported mathlib modules and their dependencies
+        run: >-
+          lake exe cache get
+          Mathlib.Combinatorics.SimpleGraph.Trails Mathlib.Tactic.FinCases
+          Mathlib.Tactic.IntervalCases Mathlib.Data.Finset.Max Mathlib.Tactic.Ring
+      - name: Build the proof with warnings treated as errors
+        run: lake --wfail build
+      - name: Check both theorem statements and transitive axiom dependencies
+        run: lake env lean -DwarningAsError=true Audit.lean
+
+  manuscripts:
+    name: Finite checks and bilingual PDFs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the seven rows, cuts and neighborhood counts
+        run: python3 verify.py
+      - name: Install XeLaTeX and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-xetex texlive-pictures texlive-fonts-recommended lmodern fonts-noto-cjk
+      - name: Rebuild both manuscripts and check for missing glyphs
+        run: |
+          mkdir -p build
+          for file in Eulerian-Strong-Majority.tex Eulerian-Strong-Majority-en.tex; do
+            for pass in 1 2; do
+              xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error \
+                -file-line-error -output-directory=build "$file"
+            done
+            test -s "build/${file%.tex}.pdf"
+          done
+          if grep -F 'Missing character:' build/*.log; then exit 1; fi
+      - name: Publish the two newly built PDFs as a workflow artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: manuscripts
+          path: build/*.pdf
+          if-no-files-found: error
+          retention-days: 14

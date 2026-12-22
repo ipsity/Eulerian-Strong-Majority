@@ -1,5 +1,6 @@
 # 欧拉图的强多数边染色
 
+[![CI](https://github.com/ipsity/Eulerian-Strong-Majority/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ipsity/Eulerian-Strong-Majority/actions/workflows/ci.yml)
 [![Code license](https://img.shields.io/badge/code-Apache--2.0-236a96)](LICENSE)
 [![Manuscript license](https://img.shields.io/badge/text-CC%20BY%204.0-00665f)](LICENSES/CC-BY-4.0.txt)
 
@@ -35,6 +36,8 @@ lake env lean Audit.lean
 | 是否预先假定了染色或可用的切分 | [`tour_colouring`](Majority/Easy.lean)，[`seven_cuts`](Majority/Cuts.lean) |
 | 非连通图的递归为何终止 | [`even_edges`](Majority.lean) 只对边数严格更少的余图递归 |
 | 三色是否最优 | [`triangle_sharp`](Majority/Statement.lean) 排除了三角形的两色染色 |
+
+[GitHub Actions](https://github.com/ipsity/Eulerian-Strong-Majority/actions/workflows/ci.yml) 在推送到 `main`、提交或更新拉取请求时运行，也可手动触发。一个任务将 Lean 构建警告视为错误，并执行命题和公理审计。另一个任务运行 Python 检查并重新编译两份论文，发现缺字就会报错。成功编译的 PDF 随运行记录保存 14 天，可在 `manuscripts` 中下载。
 
 ## 证明思路
 

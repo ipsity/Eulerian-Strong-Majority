@@ -1,5 +1,6 @@
 # Strong majority edge-colorings of Eulerian graphs
 
+[![CI](https://github.com/ipsity/Eulerian-Strong-Majority/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ipsity/Eulerian-Strong-Majority/actions/workflows/ci.yml)
 [![Code license](https://img.shields.io/badge/code-Apache--2.0-236a96)](LICENSE)
 [![Manuscript license](https://img.shields.io/badge/text-CC%20BY%204.0-00665f)](LICENSES/CC-BY-4.0.txt)
 
@@ -35,6 +36,8 @@ lake env lean Audit.lean
 | Does the proof assume a coloring or the existence of a good cut? | [`tour_colouring`](Majority/Easy.lean), [`seven_cuts`](Majority/Cuts.lean) |
 | Why does the recursion on components terminate? | [`even_edges`](Majority.lean) recurses on a remainder with strictly fewer edges. |
 | Is the constant sharp? | [`triangle_sharp`](Majority/Statement.lean) rules out a two-color palette for the triangle. |
+
+[GitHub Actions](https://github.com/ipsity/Eulerian-Strong-Majority/actions/workflows/ci.yml) runs on pushes to `main`, on pull requests and on manual dispatch. One job treats Lean build warnings as errors and audits the theorem statements and axioms. Another runs the Python checks, rebuilds both manuscripts and fails on missing glyphs. The two PDFs are available for 14 days in the `manuscripts` artifact.
 
 ## Proof outline
 
